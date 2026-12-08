@@ -12,3 +12,8 @@ on:
 jobs:
   test:
     uses: xord/reflex-packager/.github/workflows/test.yml@master
+    with:
+      all-ref:   master
+      libraries: reflex-terminal
+      # reflex-terminal builds libghostty-vt by zig
+      zig:       true

@@ -9,7 +9,7 @@ on:
         description: 'the platforms to package the app for'
         type: choice
         options: [macos windows, macos, windows]
-        default: macos windows
+        default: macos
       retention-days:
         description: 'days to keep the zip and the pkg, as artifacts; run not by a tag, it releases none'
         type: number
@@ -30,7 +30,12 @@ jobs:
   release:
     uses: xord/reflex-packager/.github/workflows/package.yml@master
     with:
-      platforms:      ${{ inputs.platforms || 'macos windows' }}
+      all-ref:        master
+      libraries:      reflex-terminal
+      # reflex-terminal builds libghostty-vt by zig
+      zig:            true
+      # only macos, until the packager links libghostty-vt on windows
+      platforms:      ${{ inputs.platforms || 'macos' }}
       retention-days: ${{ fromJSON(inputs.retention-days || '0') }}
       # by the push of a tag, to the stores in upload of the config
       macos-appstore: ${{ github.event_name == 'push' || inputs.macos-appstore }}

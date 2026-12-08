@@ -1,3 +1,11 @@
+# -*- mode: ruby -*-
+
+# the libraries of the xord/all monorepo next to this repository, as the
+# app takes them (see lib/terminalow.rb), for rake without bundler too
+%w[xot rucy rays reflex reflex-terminal reflex-packager]
+  .map  {|s| File.expand_path "../#{s}/lib", __dir__}
+  .each {|s| $:.unshift s if !$:.include?(s) && File.directory?(s)}
+
 require 'xot/rake'
 require 'reflex/packager/rake'
 
