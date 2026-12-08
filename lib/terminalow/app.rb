@@ -1,12 +1,14 @@
 module Terminalow
   class App
+    FONT_SIZE = 18
+
     def start
       # the shell starts where this is run: in the directory of the terminal it
       # is run from, but in the home if it is not from one, as the packaged app
       # opened in Finder, which runs in its own bundle
       dir         = $stdin.tty? ? nil : Dir.home
       terminal    = Reflex::Terminal.new.spawn chdir: dir
-      view        = Reflex::TerminalView.new terminal: terminal, font_size: 24
+      view        = Reflex::TerminalView.new terminal: terminal, font_size: FONT_SIZE
       app         = self
       shortcut    = Xot.osx? ? %i[command] : %i[control shift]
       taken       = []
@@ -20,11 +22,22 @@ module Terminalow
       end
 
       view.before :on_key_down do |e|
-        next unless e.modifiers.sort == shortcut.sort
+        prefix  = shortcut.sort
+        # the font is resized only on macos, by command: the keys held with
+        # control tell no characters to find a '+' or a '-' of the layout by
+        command = %i[command]
+        # a '+' needs shift wherever the layout puts it
+        shifted = %i[command shift]
 
-        case e.code
-        when Reflex::KEY_C then copy  terminal unless e.repeat?
-        when Reflex::KEY_V then paste terminal unless e.repeat?
+        case [e.chars, e.code, e.modifiers.sort]
+        in ['+' | '=', _,             ^command | ^shifted] then resize_font view,  2
+        in ['-',       _,             ^command | ^shifted] then resize_font view, -2
+        in [_, Reflex::KEY_NUM_PLUS,  ^command]            then resize_font view,  2
+        in [_, Reflex::KEY_NUM_MINUS, ^command]            then resize_font view, -2
+        in [_, Reflex::KEY_0,         ^command]            then view.font_size = FONT_SIZE
+        in [_, Reflex::KEY_NUM_0,     ^command]            then view.font_size = FONT_SIZE
+        in [_, Reflex::KEY_C,         ^prefix]             then copy  terminal unless e.repeat?
+        in [_, Reflex::KEY_V,         ^prefix]             then paste terminal unless e.repeat?
         else next
         end
 
@@ -98,6 +111,10 @@ module Terminalow
 
     def pasteable?()
       !Reflex::Clipboard.text.to_s.empty?
+    end
+
+    def resize_font(view, step)
+      view.font_size = (view.font_size + step).clamp 6..96
     end
   end
 end
