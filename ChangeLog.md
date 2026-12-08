@@ -1,6 +1,11 @@
 # Terminalow ChangeLog
 
 
+## [v0.1.3] - 2026-12-09
+
+- Require macOS 13 or later
+
+
 ## [v0.1.2] - 2026-12-08
 
 - Resize the font by Cmd with '+' and '-', and reset it with Cmd with '0'
