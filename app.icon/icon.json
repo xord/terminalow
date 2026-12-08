@@ -10,10 +10,10 @@
           "image-name" : "Image.png",
           "name" : "Image",
           "position" : {
-            "scale" : 0.64,
+            "scale" : 0.7,
             "translation-in-points" : [
               0.32000000000005,
-              -18.8515625
+              -40.328125
             ]
           }
         }

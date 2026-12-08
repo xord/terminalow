@@ -19,9 +19,7 @@ module Terminalow
       end
 
       view.before :on_key_down do |e|
-        # locks are states the keyboard is left in rather than keys held for
-        # the stroke, so a shortcut has to match with them left out
-        next unless e.modifiers(locks: false).sort == shortcut.sort
+        next unless e.modifiers.sort == shortcut.sort
 
         case e.code
         when Reflex::KEY_C then copy  terminal unless e.repeat?
