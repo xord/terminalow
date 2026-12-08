@@ -6,4 +6,5 @@ files:
   - VERSION
 macos:
   bundle_id: org.xord.terminalow
+  deployment_target: "13.0"
   icon: app.icon
