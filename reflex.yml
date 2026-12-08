@@ -1,0 +1,16 @@
+name: "Terminalow"
+developer: "xord"
+copyright: "© 2026 xord"
+#icon: icon.png
+files:
+  - "lib/**/*"
+  - VERSION
+#excludes:
+#  - lib/terminalow/debug.rb
+macos:
+  bundle_id: org.xord.reflex.xord.terminalow
+  #category: public.app-category.games
+#upload:
+#  appstore: true
+#  itchio:
+#    project: user/game
