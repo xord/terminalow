@@ -7,6 +7,7 @@ module Terminalow
       dir         = $stdin.tty? ? nil : Dir.home
       terminal    = Reflex::Terminal.new.spawn chdir: dir
       view        = Reflex::TerminalView.new terminal: terminal, font_size: 24
+      app         = self
       shortcut    = Xot.osx? ? %i[command] : %i[control shift]
       taken       = []
       flash       = 0
@@ -45,13 +46,14 @@ module Terminalow
         next unless e.right?
         m = Reflex::Menu.new
 
+        # the blocks of on are run as methods of the menus, not of the app
         c = m.add Reflex::Menu.new('Copy')
-        c.on(:show)  {|_| c.enable copyable?(terminal)}
-        c.on(:click) {|_| copy terminal}
+        c.on(:show)  {|_| c.enable app.copyable?(terminal)}
+        c.on(:click) {|_| app.copy terminal}
 
         p = m.add Reflex::Menu.new('Paste')
-        p.on(:show)  {|_| p.enable pasteable?}
-        p.on(:click) {|_| paste terminal}
+        p.on(:show)  {|_| p.enable app.pasteable?}
+        p.on(:click) {|_| app.paste terminal}
 
         m.popup view, e.x, e.y
       end
@@ -77,8 +79,6 @@ module Terminalow
 
       Reflex.start
     end
-
-    private
 
     def copy(terminal)
       text = terminal.selected_text
