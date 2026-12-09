@@ -5,4 +5,6 @@
 require 'reflex-terminal'
 
 require 'terminalow/version'
+require 'terminalow/settings'
+require 'terminalow/window'
 require 'terminalow/app'

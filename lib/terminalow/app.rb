@@ -1,120 +1,99 @@
 module Terminalow
   class App
-    FONT_SIZE = 18
+    FRAME   = [100, 100, 720, 450]
 
-    def start
-      # the shell starts where this is run: in the directory of the terminal it
-      # is run from, but in the home if it is not from one, as the packaged app
-      # opened in Finder, which runs in its own bundle
-      dir         = $stdin.tty? ? nil : Dir.home
-      terminal    = Reflex::Terminal.new.spawn chdir: dir
-      view        = Reflex::TerminalView.new terminal: terminal, font_size: FONT_SIZE
-      app         = self
-      shortcut    = Xot.osx? ? %i[command] : %i[control shift]
-      taken       = []
-      flash       = 0
-      flash_timer = nil
+    # how much of a window has to be on its screen, to be caught and moved
+    MARGIN  = 50
 
-      view.after :on_draw do |e|
-        next if flash <= 0
-        e.painter.fill 1, flash
-        e.painter.rect e.bounds
+    # how far a new window is from the one it is made over
+    CASCADE = 24
+
+    # The frame to show the first window at: the one it had on the screen it
+    # was on last, of the screens there are now, as a display may be taken
+    # away, or changed. With none to show it on, only its size is taken.
+    #
+    # @param [Hash] frames  {name => [x, y, width, height]}, of Settings#frames
+    # @param [Hash] screens {name => [x, y, width, height]} of the screens now
+    #
+    def self.frame_to_show(frames, screens)
+      _, frame = frames.reverse_each.find do |name, (x, y, w, _)|
+        sx, sy, sw, sh = screens[name]
+        sx &&
+          x + w > sx + MARGIN && x < sx + sw - MARGIN &&
+          y     >= sy         && y < sy + sh - MARGIN
       end
-
-      view.before :on_key_down do |e|
-        prefix  = shortcut.sort
-        # the font is resized only on macos, by command: the keys held with
-        # control tell no characters to find a '+' or a '-' of the layout by
-        command = %i[command]
-        # a '+' needs shift wherever the layout puts it
-        shifted = %i[command shift]
-
-        case [e.chars, e.code, e.modifiers.sort]
-        in ['+' | '=', _,             ^command | ^shifted] then resize_font view,  2
-        in ['-',       _,             ^command | ^shifted] then resize_font view, -2
-        in [_, Reflex::KEY_NUM_PLUS,  ^command]            then resize_font view,  2
-        in [_, Reflex::KEY_NUM_MINUS, ^command]            then resize_font view, -2
-        in [_, Reflex::KEY_0,         ^command]            then view.font_size = FONT_SIZE
-        in [_, Reflex::KEY_NUM_0,     ^command]            then view.font_size = FONT_SIZE
-        in [_, Reflex::KEY_C,         ^prefix]             then copy  terminal unless e.repeat?
-        in [_, Reflex::KEY_V,         ^prefix]             then paste terminal unless e.repeat?
-        else next
-        end
-
-        # the press is taken, so its release has to be taken with it or the
-        # child is told a key went up that it never saw go down. The modifier
-        # can be let go first, so the key itself is what has to be remembered
-        taken |= [e.code]
-        :skip
-      end
-
-      view.before :on_key_up do |e|
-        :skip if taken.delete e.code
-      end
-
-      # on the release, not the press: a native menu runs an event loop of its
-      # own and swallows the mouse up, which would leave the window believing the
-      # button was still down and every later drag starting where it was clicked
-      view.before :on_pointer_up do |e|
-        next unless e.right?
-        m = Reflex::Menu.new
-
-        # the blocks of on are run as methods of the menus, not of the app
-        c = m.add Reflex::Menu.new('Copy')
-        c.on(:show)  {|_| c.enable app.copyable?(terminal)}
-        c.on(:click) {|_| app.copy terminal}
-
-        p = m.add Reflex::Menu.new('Paste')
-        p.on(:show)  {|_| p.enable app.pasteable?}
-        p.on(:click) {|_| app.paste terminal}
-
-        m.popup view, e.x, e.y
-      end
-
-      view.on :bell do |_|
-        flash = 0.8
-
-        flash_timer&.stop
-        flash_timer = view.interval do
-          flash *= 0.9
-          flash  = 0 if flash < 0.01
-          view.redraw
-          flash_timer.stop if flash <= 0
-        end
-      end
-
-      win = Reflex::Window.new do
-        title "Terminalow #{Terminalow.version}"
-        frame 100, 100, 720, 450
-      end
-      win.add view
-      win.show
-
-      Reflex.start
+      frame || [*FRAME[0, 2], *(frames.values.last || FRAME)[2, 2]]
     end
 
-    def copy(terminal)
-      text = terminal.selected_text
-      Reflex::Clipboard.text = text unless text.empty?
+    def start()
+      # the application, and its menu, are there only once it starts
+      Reflex.start name: 'Terminalow' do |_|
+        @settings = Settings.new
+        add_menus
+        new_window
+      end
     end
 
-    def copyable?(terminal)
-      terminal.selection?
+    private
+
+    def add_menus()
+      menu = Reflex::Application.instance.menu || return
+
+      # between the menus of the application and of the windows
+      file = menu.add Reflex::Menu.new('File'), index: 1
+      add_item(file, 'New Window',   %i[n command]) {new_window}
+      add_item(file, 'Close Window', %i[w command]) {window&.close}
+
+      edit = menu.add Reflex::Menu.new('Edit'), index: 2
+      add_item(edit, 'Copy',  %i[c command], enabled: -> {window&.copyable?})  {window&.copy}
+      add_item(edit, 'Paste', %i[v command], enabled: -> {window&.pasteable?}) {window&.paste}
+
+      view = menu.add Reflex::Menu.new('View'), index: 3
+      add_item(view, 'Bigger',      [:equal, :command]) {window&.bigger_font}
+      add_item(view, 'Smaller',     [:minus, :command]) {window&.smaller_font}
+      add_item(view, 'Actual Size', [:'0',   :command]) {window&.reset_font}
     end
 
-    def paste(terminal)
-      text = Reflex::Clipboard.text
-      return if text.to_s.empty?
-      terminal.scroll_to 0 if terminal.scroll != 0
-      terminal.paste text
+    # @param [Array] shortcut the key and the modifiers, as [:c, :command]
+    # @param [Proc]  enabled  tells if the item is enabled, when it is shown
+    #
+    def add_item(menu, label, shortcut, enabled: nil, &click)
+      item = menu.add Reflex::Menu.new(label, shortcut: shortcut)
+      item.after(:on_click) {|_| click.call}
+      item.after(:on_show)  {|_| item.enable enabled.call} if enabled
     end
 
-    def pasteable?()
-      !Reflex::Clipboard.text.to_s.empty?
+    # The window the menus are for.
+    #
+    def window()
+      Reflex::Application.instance.windows.find(&:active?)
     end
 
-    def resize_font(view, step)
-      view.font_size = (view.font_size + step).clamp 6..96
+    def new_window()
+      Window.new(@settings, frame: next_frame, font_size: next_font_size, chdir: directory).show
+    end
+
+    def next_frame()
+      front = window
+      # the frame of the full screen is not one to make a window by
+      if front && !front.fullscreen?
+        x, y, w, h = front.frame.to_a
+        return [x + CASCADE, y + CASCADE, w, h]
+      end
+
+      App.frame_to_show @settings.frames, Reflex::Screen.all.to_h {[_1.name, _1.frame.to_a]}
+    end
+
+    def next_font_size()
+      window&.font_size || @settings.font_size || Window::FONT_SIZE
+    end
+
+    # The one of the terminal this is run from, but the home if it is not
+    # from one, as the packaged app opened in Finder, which runs in its own
+    # bundle.
+    #
+    def directory()
+      $stdin.tty? ? nil : Dir.home
     end
   end
 end

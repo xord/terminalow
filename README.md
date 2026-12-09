@@ -20,18 +20,29 @@ The shell starts in your home directory.
 
 ## Usage
 
-| Key         | What it does                 |
-|-------------|------------------------------|
-| `Cmd` + `C` | copies the text selected     |
-| `Cmd` + `V` | pastes the clipboard         |
-| `Cmd` + `+` | makes the font larger        |
-| `Cmd` + `-` | makes the font smaller       |
-| `Cmd` + `0` | makes the font as it started |
+| Key         | What it does                  |
+|-------------|-------------------------------|
+| `Cmd` + `N` | opens a new window            |
+| `Cmd` + `W` | closes the window             |
+| `Cmd` + `C` | copies the text selected      |
+| `Cmd` + `V` | pastes the clipboard          |
+| `Cmd` + `+` | makes the font larger         |
+| `Cmd` + `-` | makes the font smaller        |
+| `Cmd` + `0` | makes the font the first size |
+
+They are in the menu bar too, in File, Edit and View.
 
 - Text is selected by a drag, by a double click for a word, and by a
   triple click for a line.
 - A right click shows a menu to copy and to paste.
 - The window flashes for a bell.
+- Option is the Meta key, as of Emacs.
+- Each window has a shell of its own, and closes when the shell exits. The
+  app quits with the last one.
+- The place and the size of the window, and the size of the font, are
+  those of the last time, kept in
+  `~/Library/Application Support/Terminalow/settings.json`. A new window takes
+  those of the one in front.
 
 Every other key goes to the shell.
 
