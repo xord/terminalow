@@ -2,6 +2,8 @@
 
 A terminal emulator for macOS, written in Ruby.
 
+<img width="600" alt="Screenshot" src="https://github.com/user-attachments/assets/d3640882-83d9-4a14-89ae-6e160c2dc38e" />
+
 On [reflex-terminal](https://github.com/xord/reflex-terminal), which puts
 `libghostty-vt` of [Ghostty](https://github.com/ghostty-org/ghostty) on
 [Reflex](https://github.com/xord/reflex): the terminal itself is theirs,
