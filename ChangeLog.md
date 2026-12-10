@@ -1,6 +1,15 @@
 # Terminalow ChangeLog
 
 
+## [v0.1.4] - 2026-12-10
+
+- Open a new window by Cmd with 'N', each with a shell of its own
+- Add the menu bar, with File, Edit and View
+- Close the window when its shell exits
+- Remember the place and the size of the window, and the size of the font
+- Let the shell take the keys right after the launch, with no click
+
+
 ## [v0.1.3] - 2026-12-09
 
 - Require macOS 13 or later
