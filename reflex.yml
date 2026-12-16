@@ -8,3 +8,18 @@ macos:
   bundle_id: org.xord.terminalow
   deployment_target: "13.0"
   icon: app.icon
+  info:
+    NSAppleEventsUsageDescription: "A program in Terminalow wants to control other apps."
+    NSBluetoothAlwaysUsageDescription: "A program in Terminalow wants to use Bluetooth."
+    NSCalendarsFullAccessUsageDescription: "A program in Terminalow wants to use your calendars."
+    NSCalendarsUsageDescription: "A program in Terminalow wants to use your calendars."
+    NSCalendarsWriteOnlyAccessUsageDescription: "A program in Terminalow wants to add events."
+    NSCameraUsageDescription: "A program in Terminalow wants to use the camera."
+    NSContactsUsageDescription: "A program in Terminalow wants to use your contacts."
+    NSLocalNetworkUsageDescription: "A program in Terminalow wants to use the local network."
+    NSLocationUsageDescription: "A program in Terminalow wants to use your location."
+    NSMicrophoneUsageDescription: "A program in Terminalow wants to use the microphone."
+    NSPhotoLibraryUsageDescription: "A program in Terminalow wants to use your photos."
+    NSRemindersFullAccessUsageDescription: "A program in Terminalow wants to use your reminders."
+    NSRemindersUsageDescription: "A program in Terminalow wants to use your reminders."
+    NSSpeechRecognitionUsageDescription: "A program in Terminalow wants to use speech recognition."
