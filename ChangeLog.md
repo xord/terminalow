@@ -1,6 +1,12 @@
 # Terminalow ChangeLog
 
 
+## [v0.1.5] - 2026-12-16
+
+- Let the programs in the terminal ask for the microphone, the camera and so on
+- Fix the Window menu, to gray out the items of no use and to show 'Hide Tab Bar' with the tab bar
+
+
 ## [v0.1.4] - 2026-12-10
 
 - Open a new window by Cmd with 'N', each with a shell of its own
